@@ -16,7 +16,11 @@ import { profile } from "../data/profile";
 </Base>
 <script>
   const el = document.querySelector("[data-path]");
-  if (el) el.textContent = decodeURIComponent(location.pathname);
+  if (el) {
+    let path = location.pathname;
+    try { path = decodeURIComponent(path); } catch { /* malformed escape: show it raw */ }
+    el.textContent = path;
+  }
 </script>
 <style>
   .notfound { max-width: 52rem; }

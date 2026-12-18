@@ -278,6 +278,8 @@ export function mountDemo(root: HTMLElement): void {
       player.selectFlow(flow);
     }
     root.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
+    // Move focus with the view, so typing doesn't go into the now off-screen prompt.
+    tabs[player.state().flowIndex]?.focus({ preventScroll: true });
   });
 
   player.subscribe(update);

@@ -91,10 +91,11 @@ export function run(input: string, ctx: ShellContext): ShellResult {
         ],
       };
     case "demo": {
-      if (!arg) return { lines: [line(muted("Opening the payment demo…"))], action: { type: "demo" } };
+      if (!arg) return { lines: [], action: { type: "demo" } };
       const flow = (FLOWS as readonly string[]).indexOf(arg);
       if (flow < 0) return { lines: [line({ text: `demo: unknown flow '${arg}'. Try upi, card or payout.`, tone: "amber" })] };
-      return { lines: [line(muted(`Opening the ${arg} flow…`))], action: { type: "demo", flow: flow as 0 | 1 | 2 } };
+      // No output line: the demo's own live region announces the flow, and focus moves there.
+      return { lines: [], action: { type: "demo", flow: flow as 0 | 1 | 2 } };
     }
     case "open":
     case "cd": {

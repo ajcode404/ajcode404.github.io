@@ -15,6 +15,7 @@ export function mountShell(root: HTMLElement): void {
   const history: string[] = [];
   let cursor = 0; // index into history; history.length means "the line being typed"
   let draft = "";
+  let lastListed = ""; // the input whose completions were last printed, so Tab never repeats them
 
   function renderLine(l: Line): HTMLElement {
     const p = document.createElement("p");
@@ -63,6 +64,7 @@ export function mountShell(root: HTMLElement): void {
     }
     if (command.trim()) print(command.trim(), result);
     if (action?.type === "navigate") window.location.assign(action.to);
+    // render.ts scrolls to the demo and moves focus to its selected tab.
     if (action?.type === "demo") document.dispatchEvent(new CustomEvent("pd:select", { detail: { flow: action.flow } }));
   });
 
@@ -76,27 +78,31 @@ export function mountShell(root: HTMLElement): void {
       input.setSelectionRange(input.value.length, input.value.length);
       return;
     }
-    // Tab completes only when there is something to complete, so keyboard users can still tab past.
+    // Tab completes only when that changes the input, so keyboard users can always tab past.
     if (e.key === "Tab" && !e.shiftKey && input.value.trim()) {
-      const options = complete(input.value);
-      if (options.length === 0) return;
-      e.preventDefault();
-      if (options.length === 1) {
-        input.value = options[0];
-      } else {
-        print(input.value.trim(), { lines: [[{ text: options.join("   "), tone: "muted" }]] });
-        // Fill in the shared prefix, as a real shell does.
-        let common = options[0];
-        for (const o of options) while (!o.startsWith(common)) common = common.slice(0, -1);
-        if (common.length > input.value.length) input.value = common;
+      const typed = input.value.replace(/^\s+/, "").toLowerCase();
+      const options = complete(typed);
+      let common = options[0] ?? "";
+      for (const o of options) while (!o.startsWith(common)) common = common.slice(0, -1);
+      if (common.length > typed.length) {
+        e.preventDefault();
+        input.value = common;
+        lastListed = "";
+      } else if (options.length > 1 && lastListed !== typed) {
+        // Nothing more to fill in: list the choices once, as bash does; the next Tab moves on.
+        e.preventDefault();
+        print(typed, { lines: [[{ text: options.join("   "), tone: "muted" }]] });
+        lastListed = typed;
       }
     }
   });
+  input.addEventListener("input", () => (lastListed = ""));
 
-  // Clicking empty space in the terminal focuses the prompt, like a real terminal window.
-  root.closest(".term")?.addEventListener("click", (e) => {
+  // Clicking the prompt area focuses the input, like a terminal. Kept to the shell itself so a tap
+  // elsewhere on a phone doesn't open the keyboard.
+  root.addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
-    if (t.closest("a, button, input, textarea, select") || window.getSelection()?.toString()) return;
+    if (t.closest("a, button, input") || window.getSelection()?.toString()) return;
     input.focus({ preventScroll: true });
   });
 
