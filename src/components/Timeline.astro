@@ -1,0 +1,30 @@
+---
+import { profile } from "../data/profile";
+import { groupByCompany, formatRange } from "../lib/timeline";
+
+const groups = groupByCompany(profile.timeline);
+---
+<ol class="timeline">
+  {groups.map((g) => (
+    <li class="company">
+      <h3>{g.company}</h3>
+      <ul class="roles">
+        {g.roles.map((r) => (
+          <li>
+            <p class="role"><strong>{r.role}</strong> <span class="dates mono">{formatRange(r.start, r.end)}</span></p>
+            <p class="line">{r.line}</p>
+          </li>
+        ))}
+      </ul>
+    </li>
+  ))}
+</ol>
+<style>
+  .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; }
+  .company { border-left: 2px solid var(--accent); padding-left: 1.25rem; }
+  h3 { margin: 0 0 0.75rem; font-size: 1.2rem; }
+  .roles { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+  .role { margin: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; }
+  .dates { color: var(--muted); font-size: 0.8rem; }
+  .line { margin: 0.15rem 0 0; color: var(--muted); }
+</style>

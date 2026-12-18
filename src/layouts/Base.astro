@@ -1,0 +1,69 @@
+---
+import "../styles/global.css";
+import ContactFooter from "../components/ContactFooter.astro";
+import { profile } from "../data/profile";
+import { href, absoluteUrl, stripBase } from "../lib/url";
+
+// `path` is the page's path without the base, e.g. "/about/". `noindex` drops the canonical link.
+interface Props { title: string; description: string; path: string; noindex?: boolean }
+const { title, description, path, noindex = false } = Astro.props;
+const site = Astro.site!;
+const canonical = absoluteUrl(path, site);
+const ogImage = absoluteUrl("/og.png", site);
+const rssUrl = absoluteUrl("/rss.xml", site);
+const nav = [
+  { href: "/", label: "Home" },
+  { href: "/writing/", label: "Writing" },
+  { href: "/about/", label: "About" },
+];
+// Compare base-free paths without trailing slashes, so "/writing" and "/writing/" both match
+// (and a caller passing "/portfolio/writing/" still works); Home only on "/".
+const trim = (p: string) => stripBase(import.meta.env.BASE_URL, p).replace(/\/+$/, "") || "/";
+const here = trim(path);
+const current = (href: string) => {
+  const target = trim(href);
+  return target === "/" ? here === "/" : here === target || here.startsWith(`${target}/`);
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href={href("/favicon.svg")} />
+    <link rel="alternate" type="application/rss+xml" title={profile.name} href={rssUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="container nav" aria-label="Primary">
+        <a class="brand" href={href("/")}>{profile.name}</a>
+        <ul>
+          {nav.map((n) => (
+            <li><a href={href(n.href)} aria-current={current(n.href) ? "page" : undefined}>{n.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <ContactFooter />
+  </body>
+</html>
+<style>
+  .site-header { padding: 1.25rem 0; }
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .brand { color: var(--fg); font-weight: 600; text-decoration: none; letter-spacing: -0.01em; }
+  ul { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
+  ul a { color: var(--muted); text-decoration: none; }
+  ul a:hover, ul a[aria-current="page"] { color: var(--fg); }
+  ul a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.35em; }
+</style>

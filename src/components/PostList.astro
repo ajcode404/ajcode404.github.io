@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from "astro:content";
+import DraftBadge from "./DraftBadge.astro";
+import { formatDate } from "../lib/writing";
+import { href } from "../lib/url";
+
+// headingLevel: 3 under a section h2 (home), 2 directly under the page h1 (/writing).
+interface Props { posts: CollectionEntry<"writing">[]; headingLevel?: 2 | 3 }
+const { posts, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 2 ? "h2" : "h3";
+---
+<ul class="posts">
+  {posts.map((post) => (
+    <li>
+      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+      <Heading class="post-title">
+        <a href={href(`/writing/${post.id}/`)}>{post.data.title}</a>
+        {post.data.draft && <DraftBadge />}
+      </Heading>
+      <p>{post.data.description}</p>
+    </li>
+  ))}
+</ul>
+<style>
+  .posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
+  time { color: var(--muted); font-family: var(--font-mono); font-size: 0.8rem; }
+  .post-title { margin: 0.25rem 0; font-size: 1.2rem; }
+  .post-title a { color: var(--fg); text-decoration: none; }
+  .post-title a:hover { color: var(--accent); }
+  p { margin: 0; color: var(--muted); }
+</style>

@@ -1,0 +1,37 @@
+---
+const pillars = [
+  {
+    title: "Payments across markets",
+    body: "Point-of-sale, online checkout and marketplace payouts, in markets with very different rails, rules and currencies. I look for what stays the same underneath and design for what doesn't.",
+  },
+  {
+    title: "Event-driven systems that don't lose money",
+    body: "Idempotent consumers, replayable streams and reconciliation built in from the start, so a retry, a redelivery or an outage is caught and corrected rather than turning into a missing or doubled payment.",
+  },
+  {
+    title: "Leading small teams through reviews and design",
+    body: "Design docs before code, reviews that teach, and clear ownership of what runs in production. I help small teams make careful decisions quickly.",
+  },
+];
+---
+<section class="pillars container" aria-labelledby="pillars-title">
+  <h2 id="pillars-title" class="visually-hidden">What I focus on</h2>
+  <ul>
+    {pillars.map((p, i) => (
+      <li>
+        <span class="num mono" aria-hidden="true">0{i + 1}</span>
+        <h3>{p.title}</h3>
+        <p>{p.body}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .pillars { margin-top: 4.5rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  li { border-top: 2px solid var(--accent); padding-top: 1rem; }
+  .num { color: var(--accent); font-size: 0.8rem; }
+  h3 { margin: 0.35rem 0 0.6rem; font-size: 1.2rem; }
+  p { margin: 0; color: var(--muted); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+</style>

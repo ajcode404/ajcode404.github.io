@@ -1,0 +1,137 @@
+---
+title: "Charging exactly once: idempotency in payment APIs"
+description: "Retries are unavoidable, and double charges are not acceptable. How idempotency keys, unique constraints, deduplicating consumers and a ledger work together so a payment happens exactly once."
+date: 2026-12-18
+draft: true
+tags: ["payments", "idempotency", "distributed-systems"]
+---
+
+{/* DRAFT by Claude — rewrite in your own voice before setting draft: false */}
+
+Every payment system I have worked on has had to answer the same question: what happens when the same request arrives twice? Not "if". When. Networks drop responses, load balancers time out, mobile apps retry on resume, and message brokers redeliver. A payment API that is not built for duplicates will, sooner or later, charge someone twice.
+
+This post walks through the layers I rely on to make a charge happen exactly once, from the API edge down to the ledger.
+
+## Why retries turn into double charges
+
+Picture a client calling `POST /payments`. The server receives the request, calls the card network, gets an approval, writes the result and starts sending the response. Then the connection drops. From the client's point of view the request failed: it got a timeout, not a `201`. The sensible thing for the client to do is retry.
+
+The server, though, already did the work. Without a way to recognise the retry as the same intent, it treats it as a new payment and charges the card a second time. Nothing here is a bug in the usual sense. Each component behaved correctly; the system as a whole did not.
+
+The core problem is that a timeout is ambiguous. The client cannot tell "the request never arrived" from "the request succeeded and the reply was lost". So the client must be allowed to retry safely, and the server must make retries harmless.
+
+## Idempotency keys
+
+The standard fix is an idempotency key: a unique value the client sends with the request, usually in a header such as `Idempotency-Key`. The server uses it to recognise repeats of the same operation.
+
+A few properties make keys work well:
+
+- **The client generates it.** Only the client knows whether two requests express the same intent. A random UUID created when the user presses "Pay", and reused for every retry of that attempt, is the usual choice. If the server generated the key, a lost response would lose the key too.
+- **It is scoped.** A key is unique per merchant or API account, not globally. Two different callers who happen to pick the same value must never collide. In practice the stored key is a composite: `(account_id, idempotency_key)`.
+- **It is bound to the request.** Store a hash of the request body alongside the key. If a retry arrives with the same key but a different amount or currency, that is a client bug, not a retry, and the server should reject it with a clear error instead of replaying a response for a different payment.
+- **It is stored with the response.** The point is not just to avoid doing the work twice; it is to give the retrying client the same answer it would have got the first time. The status code and response body are saved, and a repeat request gets them back verbatim.
+
+## What to store, and for how long
+
+For each key I keep a small record:
+
+- the scope and the key itself,
+- a hash of the request,
+- a status: `IN_PROGRESS` or `COMPLETED`,
+- the stored response (status code and body) once completed,
+- created and expiry timestamps.
+
+How long to keep it depends on how long clients realistically retry. Retries with backoff usually finish within minutes; offline mobile clients and batch jobs can come back hours later. A retention window of a day or more is a common, comfortable default, and it should be documented so clients know when a key may be reused. After expiry the record can be deleted by a background job or a database TTL.
+
+One subtlety: what if the first attempt failed? If the failure was a definitive decline from the issuer, store it and replay it; the card was declined and retrying the same key should say so. If the failure was on our side before anything reached the network, it is usually better to release the claim (delete the `IN_PROGRESS` row) without storing a response, so that the client's retry can actually try again.
+
+## Concurrent duplicates
+
+Retries are not always sequential. A double-click, or a client that retries while the first request is still running, produces two requests with the same key at the same moment. A "check, then insert" in application code will let both through: each one checks, sees no record, and proceeds.
+
+The fix is to let the database decide. Put a unique constraint on `(scope, key)` and make claiming the key a single atomic insert. Exactly one request wins the insert and does the work. The other one sees the conflict and either waits briefly and returns the stored response, or returns `409 Conflict` telling the client the original request is still in progress.
+
+Here is the shape of it in Kotlin:
+
+```kotlin
+sealed interface Claim {
+    data object Acquired : Claim
+    data class Replay(val status: Int, val body: String) : Claim
+    data object InProgress : Claim
+    data object Mismatch : Claim
+}
+
+class IdempotencyStore(private val db: Database) {
+
+    fun claim(scope: String, key: String, requestHash: String): Claim {
+        // Atomic: the unique constraint on (scope, key) picks exactly one winner.
+        val inserted = db.update(
+            """
+            INSERT INTO idempotency_keys (scope, key, request_hash, status, expires_at)
+            VALUES (?, ?, ?, 'IN_PROGRESS', now() + interval '24 hours')
+            ON CONFLICT (scope, key) DO NOTHING
+            """,
+            scope, key, requestHash,
+        )
+        if (inserted == 1) return Claim.Acquired
+
+        val row = db.findOne("SELECT * FROM idempotency_keys WHERE scope = ? AND key = ?", scope, key)
+        return when {
+            row.requestHash != requestHash -> Claim.Mismatch
+            row.status == "COMPLETED" -> Claim.Replay(row.responseStatus!!, row.responseBody!!)
+            else -> Claim.InProgress
+        }
+    }
+
+    fun complete(scope: String, key: String, status: Int, body: String) {
+        db.update(
+            """
+            UPDATE idempotency_keys
+            SET status = 'COMPLETED', response_status = ?, response_body = ?
+            WHERE scope = ? AND key = ?
+            """,
+            status, body, scope, key,
+        )
+    }
+
+    // Failed before anything reached the provider: drop the claim so a retry can run.
+    fun release(scope: String, key: String) {
+        db.update(
+            "DELETE FROM idempotency_keys WHERE scope = ? AND key = ? AND status = 'IN_PROGRESS'",
+            scope, key,
+        )
+    }
+}
+```
+
+The handler calls `claim` first, does the payment only on `Acquired`, then calls `complete` with the response it is about to return. If it fails before anything reached the provider, it calls `release` instead. `Replay` goes straight back to the client, `InProgress` becomes a `409`, and `Mismatch` becomes a `422`.
+
+Commit the claim in its own short transaction before calling the provider, and record completion in a second one. If the claim shares a transaction with the payment call, a rollback after the provider has charged erases the claim, and the next retry starts from scratch. A long shared transaction also makes a concurrent duplicate block on the uncommitted row instead of getting a quick answer.
+
+Two things to watch. First, a request can crash after claiming the key and before completing it, leaving a stale `IN_PROGRESS` row. Give the row a lease (a `locked_until` timestamp) so a later retry can take over once the lease expires, and make sure the work itself is safe to resume. Second, the call to the payment provider should carry its own idempotency key, derived from ours, so that taking over a stale claim cannot create a second charge at the provider either.
+
+## At-least-once consumers
+
+The API edge is only half the story. Payment systems are full of asynchronous work: a "payment captured" event triggers a receipt, a payout, a ledger entry and a report. For consumers with external side effects, brokers like Kafka or Pulsar effectively deliver at least once. A consumer that crashes after doing its work but before acknowledging the message will see that message again.
+
+So every consumer has to be idempotent too, and the same pattern applies with the event ID as the key. Each event carries a stable, unique ID assigned when it is produced. The consumer records processed IDs in a table with a unique constraint, ideally in the same database transaction as its own side effect. If the insert conflicts, the event was already handled and the consumer simply acknowledges it.
+
+Where a transaction cannot span both, make the side effect naturally idempotent instead: an upsert keyed by the event ID, or a state transition that only applies from the expected previous state ("mark as paid out" only when the status is "pending payout").
+
+## The ledger as the final safety net
+
+All of the above reduces duplicates to almost nothing. It does not reduce them to zero. Keys expire, a client generates a new key for the same intent, someone replays events by hand during an incident.
+
+That is why the ledger matters. A double-entry ledger records every movement of money as balanced entries, keyed by the business operation that caused them. Give ledger entries their own uniqueness rule, such as one entry per capture ID (or per business operation ID), and a duplicate that slipped past every earlier layer still cannot be booked twice. And because the ledger is reconciled against what the payment provider and the bank report, any discrepancy that does get through is found and corrected, instead of turning up as a customer complaint weeks later.
+
+## Putting it together
+
+Exactly-once payments are not one mechanism; they are a stack of them:
+
+1. Clients generate an idempotency key per payment attempt and reuse it on every retry.
+2. The server claims the key with an atomic insert under a unique constraint, and stores the response with it.
+3. Calls to downstream providers carry idempotency keys of their own.
+4. Every consumer deduplicates by event ID.
+5. The ledger enforces one entry per business operation, and reconciliation catches the rest.
+
+Each layer assumes the one above it will occasionally fail. That assumption, more than any single technique, is what keeps a payment system from charging people twice.

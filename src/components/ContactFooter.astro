@@ -1,0 +1,20 @@
+---
+import { profile } from "../data/profile";
+const { email, linkedin, github } = profile.links;
+---
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>{profile.name} · {profile.location}</p>
+    <ul>
+      <li><a href={`mailto:${email}`}>Email</a></li>
+      <li><a href={linkedin} rel="me noopener">LinkedIn</a></li>
+      <li><a href={github} rel="me noopener">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+<style>
+  .site-footer { border-top: 1px solid var(--border); margin-top: 4rem; padding: 2rem 0; color: var(--muted); font-size: 0.95rem; }
+  .footer-inner { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; }
+  p { margin: 0; }
+  ul { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
+</style>

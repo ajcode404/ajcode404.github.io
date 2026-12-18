@@ -1,0 +1,14 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import PaymentDemo from "../components/PaymentDemo.astro";
+import Pillars from "../components/Pillars.astro";
+import LatestWriting from "../components/LatestWriting.astro";
+import { profile } from "../data/profile";
+---
+<Base title={profile.name} description={profile.tagline} path="/">
+  <Hero />
+  <div class="container"><PaymentDemo /></div>
+  <Pillars />
+  <LatestWriting limit={3} />
+</Base>

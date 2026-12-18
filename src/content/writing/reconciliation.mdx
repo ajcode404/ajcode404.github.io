@@ -1,0 +1,17 @@
+---
+title: "Reconciliation: how payment systems find the money that went missing"
+description: "Matching what you think happened against what the provider and the bank say happened."
+date: 2026-12-18
+draft: true
+tags: ["payments", "reconciliation", "ledger"]
+---
+
+{/* DRAFT outline by Claude — write the post before setting draft: false */}
+
+- What reconciliation is and why every payment system needs it, however well built
+- The three views of truth: internal ledger, payment provider reports, bank settlement files
+- Matching strategies: exact keys, fuzzy matching on amount/date/reference, and many-to-one settlements
+- Common breaks: timing differences, fees and FX, partial captures and refunds, chargebacks, duplicates
+- Designing for reconciliation up front: stable references passed to providers, immutable ledger entries
+- Operating it: break queues, ageing, ownership, and turning recurring breaks into fixes
+- Reporting on top of reconciled data

@@ -1,0 +1,54 @@
+---
+import { href } from "../../lib/url";
+import { render, type CollectionEntry } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { profile } from "../../data/profile";
+import DraftBadge from "../../components/DraftBadge.astro";
+import { getWriting, formatDate } from "../../lib/writing";
+
+export async function getStaticPaths() {
+  const posts = await getWriting();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props { post: CollectionEntry<"writing"> }
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+<Base title={`${post.data.title} · ${profile.name}`} description={post.data.description} path={`/writing/${post.id}/`}>
+  <article class="container post">
+    <header>
+      <p class="meta">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        {post.data.draft && <DraftBadge />}
+      </p>
+      <h1>{post.data.title}</h1>
+      <p class="lede">{post.data.description}</p>
+    </header>
+    <div class="prose"><Content /></div>
+    <p class="back"><a href={href("/writing/")}>← All writing</a></p>
+  </article>
+</Base>
+<style>
+  .post { max-width: 46rem; padding-top: 2rem; }
+  .meta { margin: 0; color: var(--muted); font-family: var(--font-mono); font-size: 0.8rem; }
+  h1 { font-size: 2.25rem; margin: 0.5rem 0; }
+  .lede { color: var(--muted); font-size: 1.15rem; margin: 0 0 2.5rem; }
+  .prose :global(h2) { font-size: 1.45rem; margin-top: 2.5rem; }
+  .prose :global(li) { margin: 0.35rem 0; }
+  .prose :global(:not(pre) > code) {
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .prose :global(pre) {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    overflow-x: auto;
+  }
+  .back { margin-top: 3rem; }
+</style>

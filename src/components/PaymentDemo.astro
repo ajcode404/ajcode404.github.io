@@ -1,0 +1,182 @@
+---
+import { flows } from "../demo/flows";
+---
+<section class="payment-demo" data-demo aria-labelledby="demo-title">
+  <header class="pd-head">
+    <p class="pd-eyebrow mono">Interactive</p>
+    <h2 id="demo-title">One payment, three worlds</h2>
+    <p class="pd-intro">
+      The same idea, moving money from one party to another, looks very different
+      in a UPI collect request, a card tap at a till and a marketplace payout.
+      Step through each one, and see what can go wrong at every hop.
+    </p>
+  </header>
+
+  <!-- Interactive view: hidden until render.ts adds .js-ready -->
+  <div class="pd-interactive">
+    <div class="pd-tabs" role="tablist" aria-label="Payment flows">
+      {flows.map((f, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`pd-tab-${f.id}`}
+          aria-controls="pd-panel"
+          aria-selected={i === 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1}
+          data-tab={i}
+        >
+          <span class="pd-tab-name">{f.tab}</span>
+          <span class="pd-tab-sep" aria-hidden="true"> · </span>
+          <span class="pd-tab-place">{f.place}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="pd-panel" id="pd-panel" role="tabpanel" aria-labelledby={`pd-tab-${flows[0].id}`}>
+      <div class="pd-stage" role="group" tabindex="0" aria-label="Payment flow diagram. Press Space to play or pause." data-stage>
+        <svg class="pd-svg" role="img" aria-label="Payment flow diagram" data-svg></svg>
+      </div>
+
+      <div class="pd-controls" role="group" aria-label="Playback">
+        <button type="button" class="pd-btn pd-btn-primary" data-action="play" data-playing="false">
+          <svg class="pd-icon pd-icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
+          <svg class="pd-icon pd-icon-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" /></svg>
+          <span data-play-label>Play</span>
+        </button>
+        <button type="button" class="pd-btn" data-action="prev">Prev</button>
+        <button type="button" class="pd-btn" data-action="next">Next</button>
+        <button type="button" class="pd-btn" data-action="reset">Reset</button>
+        <div class="pd-progress" aria-hidden="true"><span data-progress></span></div>
+      </div>
+
+      <!-- Screen readers hear this, not the caption: short while playing, the full caption when paused. -->
+      <p class="pd-announce" aria-live="polite" data-announce></p>
+      <div class="pd-caption" data-caption>
+        <p class="pd-counter mono" data-counter></p>
+        <h3 class="pd-label" data-label></h3>
+        <p class="pd-what" data-what></p>
+        <h4 class="pd-risk-head">What can go wrong</h4>
+        <p class="pd-risk" data-risk></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- No-JS view: every flow as an ordered list -->
+  <div class="pd-static">
+    {flows.map((f) => (
+      <section class="pd-flow" aria-labelledby={`pd-static-${f.id}`}>
+        <h3 id={`pd-static-${f.id}`}>{f.tab} <span class="pd-tab-place">· {f.place}</span></h3>
+        <ol>
+          {f.steps.map((s) => (
+            <li>
+              <p class="pd-step-node mono">{s.node}</p>
+              <p class="pd-step-label"><strong>{s.label}</strong></p>
+              <p>{s.what}</p>
+              <p class="pd-step-risk"><span>What can go wrong:</span> {s.risk}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { mountDemo } from "../demo/render";
+  document.querySelectorAll("[data-demo]").forEach((el) => mountDemo(el as HTMLElement));
+</script>
+
+<style is:global>
+  .payment-demo {
+    --pd-soft: color-mix(in srgb, var(--accent) 12%, var(--bg));
+    --pd-line: color-mix(in srgb, var(--fg) 22%, var(--bg));
+    margin: 2rem 0;
+  }
+  .payment-demo .mono { font-family: var(--font-mono); }
+  .pd-eyebrow { margin: 0; color: var(--accent); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .pd-head h2 { margin: 0.25rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2rem); }
+  .pd-intro { margin: 0 0 1.5rem; color: var(--muted); max-width: 44rem; }
+
+  /* JS gating */
+  .pd-interactive { display: none; }
+  .payment-demo.js-ready .pd-interactive { display: block; }
+  .payment-demo.js-ready .pd-static { display: none; }
+
+  /* Tabs */
+  .pd-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--border); }
+  .pd-tabs [role="tab"] {
+    font: inherit; font-size: 0.95rem; color: var(--muted); background: none; border: 0;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 0.6rem 0.9rem; cursor: pointer;
+    border-radius: 6px 6px 0 0;
+  }
+  .pd-tabs [role="tab"]:hover { color: var(--fg); }
+  .pd-tabs [role="tab"][aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+  .pd-tab-place { color: var(--muted); font-weight: 400; }
+  @media (max-width: 767px) {
+    .pd-tabs { flex-direction: column; gap: 0; border: 1px solid var(--border); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; }
+    .pd-tabs [role="tab"] { text-align: left; border-radius: 0; margin: 0; border-bottom: 0; border-left: 3px solid transparent; }
+    .pd-tabs [role="tab"] + [role="tab"] { border-top: 1px solid var(--border); }
+    .pd-tabs [role="tab"][aria-selected="true"] { border-left-color: var(--accent); background: var(--pd-soft); }
+    .payment-demo .pd-panel { border-top: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius); padding: 1rem; }
+  }
+
+  /* Stage */
+  .pd-panel { border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); padding: 1.25rem; }
+  .pd-stage { border-radius: var(--radius); padding: 0.5rem 0; }
+  .pd-svg { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+  .pd-vertical .pd-svg { max-width: 22rem; }
+
+  .pd-node rect { fill: var(--bg); stroke: var(--pd-line); stroke-width: 1.5; }
+  .pd-node text { fill: var(--muted); font-family: var(--font-mono); font-size: 12px; }
+  .pd-node .pd-num { font-size: 10px; fill: var(--muted); }
+  .pd-node.is-past rect { fill: var(--pd-soft); stroke: var(--accent); }
+  .pd-node.is-past text { fill: var(--fg); }
+  .pd-node.is-active rect { fill: var(--accent); stroke: var(--accent); }
+  .pd-node.is-active text { fill: var(--bg); font-weight: 600; }
+  .pd-edge { stroke: var(--pd-line); stroke-width: 1.5; fill: none; }
+  .pd-edge.is-past { stroke: var(--accent); }
+  .pd-arrow { fill: var(--pd-line); }
+  .pd-arrow-on { fill: var(--accent); }
+  .pd-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pd-node rect, .pd-node text, .pd-edge { transition: fill 250ms ease, stroke 250ms ease; }
+    .pd-progress span { transition: width 300ms ease; }
+  }
+
+  /* Controls */
+  .pd-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 1rem 0; }
+  .pd-btn {
+    font: inherit; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.4rem;
+    color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 999px;
+    padding: 0.4rem 0.95rem; cursor: pointer;
+  }
+  .pd-btn:hover:not([aria-disabled="true"]) { border-color: var(--accent); }
+  .pd-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+  .pd-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+  .pd-icon { width: 0.85rem; height: 0.85rem; fill: currentColor; }
+  .pd-icon-pause { display: none; }
+  .pd-btn-primary[data-playing="true"] .pd-icon-play { display: none; }
+  .pd-btn-primary[data-playing="true"] .pd-icon-pause { display: inline; }
+  .pd-progress { flex: 1 1 6rem; min-width: 6rem; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .pd-progress span { display: block; height: 100%; width: 0; background: var(--accent); }
+
+  /* Caption */
+  .pd-announce { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .pd-caption { border-top: 1px solid var(--border); padding-top: 1rem; }
+  .pd-counter { margin: 0; color: var(--accent); font-size: 0.8rem; letter-spacing: 0.04em; }
+  .pd-label { margin: 0.25rem 0 0.5rem; font-size: 1.2rem; }
+  .pd-what { margin: 0 0 1rem; }
+  .pd-risk-head { margin: 0 0 0.25rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .pd-risk { margin: 0; padding-left: 0.85rem; border-left: 3px solid var(--accent); color: var(--fg); }
+
+  /* No-JS view */
+  .pd-flow + .pd-flow { margin-top: 2rem; }
+  .pd-flow h3 { font-size: 1.15rem; }
+  .pd-flow ol { padding-left: 1.4rem; }
+  .pd-flow li { margin-bottom: 1rem; }
+  .pd-flow li p { margin: 0.15rem 0; }
+  .pd-step-node { color: var(--accent); font-size: 0.85rem; }
+  .pd-step-risk { color: var(--muted); }
+  .pd-step-risk span { font-weight: 600; }
+</style>

@@ -1,0 +1,17 @@
+---
+title: "Event pipelines for payments: ordering, replay and backpressure"
+description: "What changes when payment state moves through a message broker instead of a request chain."
+date: 2026-12-18
+draft: true
+tags: ["payments", "event-driven", "messaging"]
+---
+
+{/* DRAFT outline by Claude — write the post before setting draft: false */}
+
+- Why payment systems end up event-driven: many consumers of one state change (receipts, payouts, ledger, reporting)
+- Designing events: facts not commands, stable IDs, versioned schemas, enough context to act without a lookup
+- Ordering: per-key ordering (partition or key-shared subscriptions by payment ID) and why global ordering is rarely needed
+- Delivery: at-least-once in practice, idempotent consumers, the outbox pattern for publishing alongside a DB write
+- Failure handling: retries with backoff, dead-letter topics, and how to replay safely
+- Backpressure and lag: what to monitor, and what to do when a downstream consumer falls behind
+- Testing event flows: contract tests for schemas, replaying recorded traffic

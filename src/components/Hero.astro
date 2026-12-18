@@ -1,0 +1,17 @@
+---
+import { profile } from "../data/profile";
+---
+<section class="hero container" aria-labelledby="hero-title">
+  <p class="hero-name mono">{profile.name}</p>
+  <h1 id="hero-title">
+    I build payment systems that have to work the same way in very different places:
+    a tap in Dublin, a UPI collect request in Mumbai, a marketplace payout in Amsterdam.
+  </h1>
+  <p class="hero-sub">Backend engineer in Amsterdam. Java and Kotlin, event-driven systems, payments.</p>
+</section>
+<style>
+  .hero { padding-top: 3.5rem; padding-bottom: 3rem; }
+  .hero-name { margin: 0 0 1rem; color: var(--accent); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  h1 { max-width: 48rem; margin: 0; font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); font-weight: 600; }
+  .hero-sub { margin: 1.25rem 0 0; max-width: 40rem; color: var(--muted); font-size: 1.15rem; }
+</style>

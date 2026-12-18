@@ -1,0 +1,21 @@
+---
+import { href } from "../lib/url";
+import PostList from "./PostList.astro";
+import { getWriting } from "../lib/writing";
+
+interface Props { limit?: number }
+const { limit = 3 } = Astro.props;
+const posts = (await getWriting()).slice(0, limit);
+---
+{posts.length > 0 && (
+  <section class="latest container" aria-labelledby="latest-writing">
+    <h2 id="latest-writing">Latest writing</h2>
+    <PostList posts={posts} />
+    <p class="all"><a href={href("/writing/")}>All writing →</a></p>
+  </section>
+)}
+<style>
+  .latest { margin-top: 4rem; }
+  h2 { font-size: 1.5rem; margin-bottom: 1.5rem; }
+  .all { margin-top: 1.75rem; }
+</style>
