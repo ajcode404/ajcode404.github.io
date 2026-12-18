@@ -4,11 +4,18 @@ import Hero from "../components/Hero.astro";
 import PaymentDemo from "../components/PaymentDemo.astro";
 import Pillars from "../components/Pillars.astro";
 import LatestWriting from "../components/LatestWriting.astro";
+import TerminalWindow from "../components/TerminalWindow.astro";
 import { profile } from "../data/profile";
 ---
 <Base title={profile.name} description={profile.tagline} path="/">
   <Hero />
-  <div class="container"><PaymentDemo /></div>
+  <div class="container demo-wrap">
+    <TerminalWindow title="akash@amsterdam: ~/payment-demo"><PaymentDemo /></TerminalWindow>
+  </div>
   <Pillars />
   <LatestWriting limit={3} />
 </Base>
+<style>
+  .demo-wrap { margin-top: 3rem; }
+  .demo-wrap :global(.payment-demo) { margin: 0; }
+</style>

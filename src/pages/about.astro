@@ -1,61 +1,68 @@
 ---
 import Base from "../layouts/Base.astro";
 import Timeline from "../components/Timeline.astro";
+import TerminalWindow from "../components/TerminalWindow.astro";
 import { profile } from "../data/profile";
 ---
 <Base title={`About · ${profile.name}`} description={`${profile.name} is a backend engineer in Amsterdam who builds payment systems.`} path="/about/">
-  <article class="container about">
-    <h1>About</h1>
-    <div class="bio">
-      <p>
-        I'm {profile.name}, a backend engineer in {profile.location}. I have built payments for
-        point-of-sale, online checkout and marketplaces across India, Europe and North America.
-      </p>
-      <p>
-        Most of my work sits where money changes state: authorisations, captures, refunds, payouts and the
-        reporting that has to agree with all of them. I like event-driven designs that make retries and
-        replays boring, and I care as much about how a system fails as how it succeeds.
-      </p>
-      <p>
-        I work mostly in Java and Kotlin, start with a short design doc, and enjoy helping small teams
-        make careful decisions through reviews and pairing.
-      </p>
-    </div>
+  <div class="container about">
+    <h1 class="visually-hidden">About</h1>
+    <TerminalWindow title="akash@amsterdam: ~/about" as="article">
+      <section aria-labelledby="bio">
+        <h2 id="bio" class="cmd-heading"><span class="prompt" aria-hidden="true">cat about.txt</span><span class="visually-hidden">Who I am</span></h2>
+        <div class="bio">
+          <p>
+            I'm Akash, a backend engineer in {profile.location}. I build payment systems: card payments in
+            shops, online checkout and payouts to sellers, in India, Europe and North America.
+          </p>
+          <p>
+            I like systems that stay correct when things go wrong: retries, duplicate messages, outages.
+            I work mostly in Java and Kotlin.
+          </p>
+          <p>
+            I start with a short design, keep code reviews friendly, and enjoy helping small teams make
+            good decisions quickly.
+          </p>
+        </div>
+      </section>
 
-    <section aria-labelledby="experience">
-      <h2 id="experience">Experience</h2>
-      <Timeline />
-    </section>
+      <section aria-labelledby="experience">
+        <h2 id="experience" class="cmd-heading"><span class="prompt" aria-hidden="true">git log --work</span><span class="visually-hidden">Experience</span></h2>
+        <Timeline />
+      </section>
 
-    <section aria-labelledby="skills">
-      <h2 id="skills">Skills</h2>
-      <dl class="skills">
-        {profile.skills.map((s) => (
-          <div>
-            <dt>{s.group}</dt>
-            <dd>{s.items.join(", ")}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+      <section aria-labelledby="skills">
+        <h2 id="skills" class="cmd-heading"><span class="prompt" aria-hidden="true">ls skills/</span><span class="visually-hidden">Skills</span></h2>
+        <dl class="skills">
+          {profile.skills.map((s) => (
+            <div>
+              <dt><span class="path">{s.group.toLowerCase().replace(/ & | /g, "-")}/</span></dt>
+              <dd>{s.items.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-    <section aria-labelledby="projects">
-      <h2 id="projects">Projects</h2>
-      <p>
-        <a href="https://github.com/ajcode404/codecrafters-http-server-kotlin">An HTTP/1.1 server in Kotlin</a>,
-        built from scratch on raw sockets to understand network protocols and web server internals.
-      </p>
-    </section>
-  </article>
+      <section aria-labelledby="projects">
+        <h2 id="projects" class="cmd-heading"><span class="prompt" aria-hidden="true">ls projects/</span><span class="visually-hidden">Projects</span></h2>
+        <p>
+          <a href="https://github.com/ajcode404/codecrafters-http-server-kotlin">http-server-kotlin/</a>
+          <span class="out"> — an HTTP/1.1 server in Kotlin, built from scratch to learn how web servers work.</span>
+        </p>
+      </section>
+      <p class="end" aria-hidden="true"><span class="prompt"></span><span class="cursor">▌</span></p>
+    </TerminalWindow>
+  </div>
 </Base>
 <style>
-  .about { max-width: 46rem; padding-top: 2rem; }
-  h1 { font-size: 2.25rem; margin: 0 0 1.5rem; }
-  h2 { font-size: 1.5rem; margin: 3.5rem 0 1.5rem; }
-  .bio p { margin: 0 0 1rem; }
-  .skills { margin: 0; display: grid; gap: 0.75rem; }
-  .skills div { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; }
+  .about { max-width: 52rem; }
+  section + section { margin-top: 2.25rem; }
+  .bio p { margin: 0 0 0.85rem; }
+  .skills { margin: 0; display: grid; gap: 0.6rem; }
+  .skills div { display: grid; grid-template-columns: 12rem 1fr; gap: 1rem; }
   dt { font-weight: 600; }
   dd { margin: 0; color: var(--muted); }
+  p { margin: 0; }
+  .end { margin-top: 2rem; }
   @media (max-width: 36rem) { .skills div { grid-template-columns: 1fr; gap: 0.1rem; } }
 </style>

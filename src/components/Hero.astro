@@ -1,17 +1,35 @@
 ---
 import { profile } from "../data/profile";
+import TerminalWindow from "./TerminalWindow.astro";
+import Shell from "./Shell.astro";
 ---
 <section class="hero container" aria-labelledby="hero-title">
-  <p class="hero-name mono">{profile.name}</p>
-  <h1 id="hero-title">
-    I build payment systems that have to work the same way in very different places:
-    a tap in Dublin, a UPI collect request in Mumbai, a marketplace payout in Amsterdam.
-  </h1>
-  <p class="hero-sub">Backend engineer in Amsterdam. Java and Kotlin, event-driven systems, payments.</p>
+  <TerminalWindow title="akash@amsterdam: ~">
+    <p class="line"><span class="prompt" aria-hidden="true">whoami</span></p>
+    <p class="out-line"><strong class="name">{profile.name}</strong> <span class="out">— backend engineer in {profile.location}.</span></p>
+    <p class="line"><span class="prompt" aria-hidden="true">cat intro.txt</span></p>
+    <h1 id="hero-title">
+      I build payment systems that work in very different places: a card tap in Dublin, a UPI payment in
+      Mumbai, a seller payout in Amsterdam.
+    </h1>
+    <Shell />
+    <p class="line idle" aria-hidden="true"><span class="prompt"></span><span class="cursor">▌</span></p>
+  </TerminalWindow>
 </section>
 <style>
-  .hero { padding-top: 3.5rem; padding-bottom: 3rem; }
-  .hero-name { margin: 0 0 1rem; color: var(--accent); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; }
-  h1 { max-width: 48rem; margin: 0; font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); font-weight: 600; }
-  .hero-sub { margin: 1.25rem 0 0; max-width: 40rem; color: var(--muted); font-size: 1.15rem; }
+  .hero { padding-top: 0.5rem; }
+  p { margin: 0; }
+  .line { margin-top: 0.9rem; }
+  .line:first-child { margin-top: 0; }
+  .out-line { margin-top: 0.2rem; }
+  .name { color: var(--fg); }
+  h1 {
+    margin: 0.3rem 0 0;
+    max-width: 52rem;
+    font-size: clamp(1.05rem, 0.9rem + 1vw, 1.6rem);
+    line-height: 1.5;
+    color: var(--fg);
+  }
+  /* With JS the working prompt replaces the idle cursor line. */
+  :global(.js-shell) .idle { display: none; }
 </style>

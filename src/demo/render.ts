@@ -118,7 +118,7 @@ export function mountDemo(root: HTMLElement): void {
 
     nodes = lay.boxes.map((b, i) => {
       const g = el("g", { class: "pd-node" });
-      g.append(el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 8 }));
+      g.append(el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 3 }));
       const lines = lay.horizontal ? wrap(steps[i].node, 15) : [steps[i].node];
       if (lay.horizontal) {
         const num = el("text", { x: b.x + 8, y: b.y + 14, class: "pd-num" });
@@ -197,7 +197,7 @@ export function mountDemo(root: HTMLElement): void {
 
     // The visible text is the accessible name ("Play"/"Pause"); no aria-pressed.
     playBtn!.dataset.playing = String(s.playing);
-    if (playLabel) playLabel.textContent = s.playing ? "Pause" : "Play";
+    if (playLabel) playLabel.textContent = s.playing ? "pause" : "play";
     // aria-disabled (not `disabled`) keeps focus on the button at either end.
     prevBtn!.setAttribute("aria-disabled", String(s.stepIndex === 0));
     nextBtn!.setAttribute("aria-disabled", String(s.stepIndex === flow.steps.length - 1));
@@ -270,6 +270,15 @@ export function mountDemo(root: HTMLElement): void {
   };
   wide.addEventListener("change", redraw);
   reduced.addEventListener("change", () => moveDot(player.state().stepIndex, false));
+
+  // The home-page shell selects a flow with `demo upi|card|payout` (see src/terminal/shell.ts).
+  document.addEventListener("pd:select", (e) => {
+    const flow = (e as CustomEvent<{ flow?: number }>).detail?.flow;
+    if (typeof flow === "number" && flow >= 0 && flow < flows.length && player.state().flowIndex !== flow) {
+      player.selectFlow(flow);
+    }
+    root.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
+  });
 
   player.subscribe(update);
   root.classList.add("js-ready");

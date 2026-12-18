@@ -1,0 +1,66 @@
+---
+// The home-page prompt. Hidden without JS (the `hidden` attribute is removed by shell.ts),
+// so the page reads the same as plain links when scripts are off.
+import { profile } from "../data/profile";
+import { href } from "../lib/url";
+import { getWriting } from "../lib/writing";
+import type { ShellContext } from "../terminal/commands";
+
+const posts = await getWriting();
+const ctx: ShellContext = {
+  name: profile.name,
+  location: profile.location,
+  links: profile.links,
+  pages: { home: href("/"), about: href("/about/"), writing: href("/writing/") },
+  posts: posts.map((p) => ({ title: p.data.title, url: href(`/writing/${p.id}/`) })),
+};
+---
+<div class="shell" data-shell data-ctx={JSON.stringify(ctx)} hidden>
+  <p class="sh-hint out" id="sh-hint">Type <kbd>help</kbd> and press Enter.</p>
+  <div class="sh-log" role="log" aria-live="polite" aria-label="Command output" data-shell-log></div>
+  <form class="sh-form" data-shell-form autocomplete="off">
+    <label for="sh-input"><span class="prompt" aria-hidden="true"></span><span class="visually-hidden">Command</span></label>
+    <input
+      id="sh-input"
+      data-shell-input
+      type="text"
+      inputmode="text"
+      enterkeyhint="go"
+      spellcheck="false"
+      autocapitalize="off"
+      autocorrect="off"
+      aria-describedby="sh-hint"
+      placeholder="help"
+    />
+  </form>
+</div>
+<script>
+  import { mountShell } from "../terminal/shell";
+  document.querySelectorAll<HTMLElement>("[data-shell]").forEach(mountShell);
+</script>
+<style>
+  .shell { margin-top: 1.1rem; }
+  .shell[hidden] { display: none; }
+  .sh-hint { margin: 0 0 0.35rem; font-size: 0.85rem; }
+  kbd { font: inherit; color: var(--accent); }
+  .sh-log { display: grid; gap: 0.6rem; }
+  .sh-log:empty { display: none; }
+  .sh-log :global(.sh-entry) { display: grid; gap: 0.1rem; }
+  .sh-log :global(.sh-line) { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sh-log :global(.sh-muted) { color: var(--muted); }
+  .sh-log :global(.sh-accent) { color: var(--accent); }
+  .sh-log :global(.sh-amber) { color: var(--amber); }
+  .sh-log :global(.sh-path) { color: var(--cyan); }
+  .sh-form { display: flex; align-items: baseline; gap: 0; margin-top: 0.6rem; }
+  .sh-log:empty + .sh-form { margin-top: 0; }
+  label { flex: none; white-space: pre; }
+  input {
+    flex: 1; min-width: 0;
+    font: inherit; color: var(--fg); caret-color: var(--accent);
+    background: transparent; border: 0; padding: 0.15rem 0;
+    border-bottom: 1px dashed transparent;
+  }
+  input::placeholder { color: var(--muted); opacity: 1; }
+  input:focus { outline: none; border-bottom-color: var(--border); }
+  input:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+</style>

@@ -12,9 +12,9 @@ const canonical = absoluteUrl(path, site);
 const ogImage = absoluteUrl("/og.png", site);
 const rssUrl = absoluteUrl("/rss.xml", site);
 const nav = [
-  { href: "/", label: "Home" },
-  { href: "/writing/", label: "Writing" },
-  { href: "/about/", label: "About" },
+  { href: "/", label: "home" },
+  { href: "/writing/", label: "writing" },
+  { href: "/about/", label: "about" },
 ];
 // Compare base-free paths without trailing slashes, so "/writing" and "/writing/" both match
 // (and a caller passing "/portfolio/writing/" still works); Home only on "/".
@@ -46,7 +46,7 @@ const current = (href: string) => {
   <body>
     <header class="site-header">
       <nav class="container nav" aria-label="Primary">
-        <a class="brand" href={href("/")}>{profile.name}</a>
+        <a class="brand" href={href("/")}><span class="path">~/akash-jain</span><span class="visually-hidden"> ({profile.name}, home)</span></a>
         <ul>
           {nav.map((n) => (
             <li><a href={href(n.href)} aria-current={current(n.href) ? "page" : undefined}>{n.label}</a></li>
@@ -59,11 +59,13 @@ const current = (href: string) => {
   </body>
 </html>
 <style>
-  .site-header { padding: 1.25rem 0; }
-  .nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-  .brand { color: var(--fg); font-weight: 600; text-decoration: none; letter-spacing: -0.01em; }
-  ul { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
+  .site-header { padding: 1rem 0; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .brand { text-decoration: none; font-weight: 600; }
+  ul { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
   ul a { color: var(--muted); text-decoration: none; }
-  ul a:hover, ul a[aria-current="page"] { color: var(--fg); }
-  ul a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.35em; }
+  ul a::before { content: "\00a0\00a0"; }
+  ul a:hover { color: var(--fg); }
+  ul a[aria-current="page"] { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.35em; }
+  ul a[aria-current="page"]::before { content: "> "; color: var(--accent); }
 </style>

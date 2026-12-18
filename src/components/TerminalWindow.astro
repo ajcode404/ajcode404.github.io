@@ -1,0 +1,40 @@
+---
+// A terminal-style window: decorative title bar (dots + title) and a body slot.
+interface Props { title: string; as?: "section" | "div" | "article"; class?: string; labelledby?: string; id?: string }
+const { title, as: Tag = "div", class: className, labelledby, id } = Astro.props;
+---
+<Tag class:list={["term", className]} aria-labelledby={labelledby} id={id}>
+  <div class="term-bar" aria-hidden="true">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="term-title">{title}</span>
+  </div>
+  <div class="term-body"><slot /></div>
+</Tag>
+<style>
+  .term {
+    background: var(--win);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.55);
+    overflow: hidden;
+  }
+  .term-bar {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.5rem 0.85rem;
+    background: var(--bar);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .dots { display: inline-flex; gap: 0.4rem; }
+  .dots i { width: 0.7rem; height: 0.7rem; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: var(--dot-red); }
+  .dots i:nth-child(2) { background: var(--dot-yellow); }
+  .dots i:nth-child(3) { background: var(--dot-green); }
+  .term-title { flex: 1; text-align: center; margin-right: 3.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .term-body { padding: 1.25rem 1.35rem 1.4rem; }
+  @media (max-width: 36rem) {
+    .term-title { margin-right: 0; text-align: left; }
+    .term-body { padding: 1rem; }
+  }
+</style>

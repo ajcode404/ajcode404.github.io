@@ -4,17 +4,21 @@ const { email, linkedin, github } = profile.links;
 ---
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p>{profile.name} · {profile.location}</p>
+    <p><span class="prompt" aria-hidden="true">contact</span></p>
     <ul>
-      <li><a href={`mailto:${email}`}>Email</a></li>
-      <li><a href={linkedin} rel="me noopener">LinkedIn</a></li>
-      <li><a href={github} rel="me noopener">GitHub</a></li>
+      <li><a href={`mailto:${email}`}>email</a></li>
+      <li><a href={linkedin} rel="me noopener">linkedin</a></li>
+      <li><a href={github} rel="me noopener">github</a></li>
     </ul>
+    <p class="where">{profile.name} · {profile.location}</p>
   </div>
 </footer>
 <style>
-  .site-footer { border-top: 1px solid var(--border); margin-top: 4rem; padding: 2rem 0; color: var(--muted); font-size: 0.95rem; }
-  .footer-inner { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; }
+  .site-footer { border-top: 1px solid var(--border); margin-top: 4rem; padding: 1.75rem 0; color: var(--muted); font-size: 0.9rem; }
+  .footer-inner { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; }
   p { margin: 0; }
   ul { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
+  li + li::before { content: "·"; color: var(--muted); margin-right: 1.25rem; }
+  .where { margin-left: auto; }
+  @media (max-width: 36rem) { .where { margin-left: 0; width: 100%; } }
 </style>

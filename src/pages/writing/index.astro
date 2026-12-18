@@ -3,22 +3,26 @@ import { href } from "../../lib/url";
 import Base from "../../layouts/Base.astro";
 import { profile } from "../../data/profile";
 import PostList from "../../components/PostList.astro";
+import TerminalWindow from "../../components/TerminalWindow.astro";
 import { getWriting } from "../../lib/writing";
 
 const posts = await getWriting();
 ---
 <Base title={`Writing · ${profile.name}`} description="Systems deep-dives on payments, event-driven backends and the things that keep money moving correctly." path="/writing/">
-  <section class="container writing">
-    <h1>Writing</h1>
-    <p class="lede">Systems deep-dives on payments and event-driven backends.</p>
-    {posts.length > 0 ? <PostList posts={posts} headingLevel={2} /> : <p class="empty">First posts are on their way.</p>}
-    <p class="rss"><a href={href("/rss.xml")}>RSS feed</a></p>
-  </section>
+  <div class="container writing">
+    <TerminalWindow title="akash@amsterdam: ~/writing" as="section" labelledby="writing-title">
+      <h1 id="writing-title" class="cmd-heading"><span class="prompt" aria-hidden="true">ls ~/writing</span><span class="visually-hidden">Writing</span></h1>
+      <p class="lede out">Deep-dives on payments and event-driven backends.</p>
+      {posts.length > 0
+        ? <PostList posts={posts} headingLevel={2} />
+        : <p class="empty out">0 files. First posts are on their way.</p>}
+      <p class="rss"><a href={href("/rss.xml")}>rss.xml</a></p>
+    </TerminalWindow>
+  </div>
 </Base>
 <style>
-  .writing { max-width: 46rem; padding-top: 2rem; }
-  h1 { font-size: 2.25rem; margin: 0 0 0.5rem; }
-  .lede { color: var(--muted); margin: 0 0 2.5rem; }
-  .empty { color: var(--muted); }
-  .rss { margin-top: 3rem; font-size: 0.9rem; }
+  .writing { max-width: 52rem; }
+  .lede { margin: 0 0 1.75rem; }
+  .empty { margin: 0; }
+  .rss { margin: 2rem 0 0; font-size: 0.88rem; }
 </style>

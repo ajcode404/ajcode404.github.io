@@ -1,14 +1,13 @@
 ---
 import { flows } from "../demo/flows";
 ---
-<section class="payment-demo" data-demo aria-labelledby="demo-title">
+<section class="payment-demo" id="demo" data-demo aria-labelledby="demo-title">
   <header class="pd-head">
-    <p class="pd-eyebrow mono">Interactive</p>
-    <h2 id="demo-title">One payment, three worlds</h2>
+    <h2 id="demo-title" class="cmd-heading"><span class="prompt" aria-hidden="true">./payment-demo</span><span class="visually-hidden">One payment, three worlds</span></h2>
+    <p class="pd-title" aria-hidden="true">One payment, three worlds</p>
     <p class="pd-intro">
-      The same idea, moving money from one party to another, looks very different
-      in a UPI collect request, a card tap at a till and a marketplace payout.
-      Step through each one, and see what can go wrong at every hop.
+      Moving money looks different in every country. Pick one and step through it.
+      Each step shows what can go wrong.
     </p>
   </header>
 
@@ -41,11 +40,11 @@ import { flows } from "../demo/flows";
         <button type="button" class="pd-btn pd-btn-primary" data-action="play" data-playing="false">
           <svg class="pd-icon pd-icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
           <svg class="pd-icon pd-icon-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" /></svg>
-          <span data-play-label>Play</span>
+          <span data-play-label>play</span>
         </button>
-        <button type="button" class="pd-btn" data-action="prev">Prev</button>
-        <button type="button" class="pd-btn" data-action="next">Next</button>
-        <button type="button" class="pd-btn" data-action="reset">Reset</button>
+        <button type="button" class="pd-btn" data-action="prev">prev</button>
+        <button type="button" class="pd-btn" data-action="next">next</button>
+        <button type="button" class="pd-btn" data-action="reset">reset</button>
         <div class="pd-progress" aria-hidden="true"><span data-progress></span></div>
       </div>
 
@@ -55,7 +54,7 @@ import { flows } from "../demo/flows";
         <p class="pd-counter mono" data-counter></p>
         <h3 class="pd-label" data-label></h3>
         <p class="pd-what" data-what></p>
-        <h4 class="pd-risk-head">What can go wrong</h4>
+        <h4 class="pd-risk-head">! what can go wrong</h4>
         <p class="pd-risk" data-risk></p>
       </div>
     </div>
@@ -72,7 +71,7 @@ import { flows } from "../demo/flows";
               <p class="pd-step-node mono">{s.node}</p>
               <p class="pd-step-label"><strong>{s.label}</strong></p>
               <p>{s.what}</p>
-              <p class="pd-step-risk"><span>What can go wrong:</span> {s.risk}</p>
+              <p class="pd-step-risk"><span>! what can go wrong:</span> {s.risk}</p>
             </li>
           ))}
         </ol>
@@ -93,9 +92,9 @@ import { flows } from "../demo/flows";
     margin: 2rem 0;
   }
   .payment-demo .mono { font-family: var(--font-mono); }
-  .pd-eyebrow { margin: 0; color: var(--accent); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
-  .pd-head h2 { margin: 0.25rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2rem); }
-  .pd-intro { margin: 0 0 1.5rem; color: var(--muted); max-width: 44rem; }
+  .pd-head .cmd-heading { margin-bottom: 0.6rem; }
+  .pd-title { margin: 0 0 0.35rem; font-size: 1.15rem; font-weight: 600; color: var(--fg); }
+  .pd-intro { margin: 0 0 1.25rem; color: var(--muted); max-width: 46rem; }
 
   /* JS gating */
   .pd-interactive { display: none; }
@@ -107,21 +106,23 @@ import { flows } from "../demo/flows";
   .pd-tabs [role="tab"] {
     font: inherit; font-size: 0.95rem; color: var(--muted); background: none; border: 0;
     border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 0.6rem 0.9rem; cursor: pointer;
-    border-radius: 6px 6px 0 0;
+    border-radius: 0;
   }
   .pd-tabs [role="tab"]:hover { color: var(--fg); }
-  .pd-tabs [role="tab"][aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+  .pd-tabs [role="tab"][aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .pd-tabs [role="tab"][aria-selected="true"] .pd-tab-name::before { content: "> " / ""; }
   .pd-tab-place { color: var(--muted); font-weight: 400; }
   @media (max-width: 767px) {
     .pd-tabs { flex-direction: column; gap: 0; border: 1px solid var(--border); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; }
     .pd-tabs [role="tab"] { text-align: left; border-radius: 0; margin: 0; border-bottom: 0; border-left: 3px solid transparent; }
     .pd-tabs [role="tab"] + [role="tab"] { border-top: 1px solid var(--border); }
-    .pd-tabs [role="tab"][aria-selected="true"] { border-left-color: var(--accent); background: var(--pd-soft); }
+    /* On the tinted background, accent text drops below 4.5:1 in light mode; use the body colour. */
+    .pd-tabs [role="tab"][aria-selected="true"] { border-left-color: var(--accent); background: var(--pd-soft); color: var(--fg); }
     .payment-demo .pd-panel { border-top: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius); padding: 1rem; }
   }
 
   /* Stage */
-  .pd-panel { border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); padding: 1.25rem; }
+  .pd-panel { background: var(--bg); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); padding: 1.25rem; }
   .pd-stage { border-radius: var(--radius); padding: 0.5rem 0; }
   .pd-svg { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; }
   .pd-vertical .pd-svg { max-width: 22rem; }
@@ -132,12 +133,12 @@ import { flows } from "../demo/flows";
   .pd-node.is-past rect { fill: var(--pd-soft); stroke: var(--accent); }
   .pd-node.is-past text { fill: var(--fg); }
   .pd-node.is-active rect { fill: var(--accent); stroke: var(--accent); }
-  .pd-node.is-active text { fill: var(--bg); font-weight: 600; }
+  .pd-node.is-active text { fill: var(--on-accent); font-weight: 600; }
   .pd-edge { stroke: var(--pd-line); stroke-width: 1.5; fill: none; }
   .pd-edge.is-past { stroke: var(--accent); }
   .pd-arrow { fill: var(--pd-line); }
   .pd-arrow-on { fill: var(--accent); }
-  .pd-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+  .pd-dot { fill: var(--amber); stroke: var(--bg); stroke-width: 2; }
 
   @media (prefers-reduced-motion: no-preference) {
     .pd-node rect, .pd-node text, .pd-edge { transition: fill 250ms ease, stroke 250ms ease; }
@@ -148,35 +149,37 @@ import { flows } from "../demo/flows";
   .pd-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 1rem 0; }
   .pd-btn {
     font: inherit; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.4rem;
-    color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 999px;
-    padding: 0.4rem 0.95rem; cursor: pointer;
+    color: var(--fg); background: none; border: 0; border-radius: 2px;
+    padding: 0.3rem 0.4rem; cursor: pointer;
   }
-  .pd-btn:hover:not([aria-disabled="true"]) { border-color: var(--accent); }
+  .pd-btn::before { content: "[ " / ""; color: var(--muted); }
+  .pd-btn::after { content: " ]" / ""; color: var(--muted); }
+  .pd-btn:hover:not([aria-disabled="true"]) { color: var(--accent); }
   .pd-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
-  .pd-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+  .pd-btn-primary { color: var(--accent); font-weight: 600; }
   .pd-icon { width: 0.85rem; height: 0.85rem; fill: currentColor; }
   .pd-icon-pause { display: none; }
   .pd-btn-primary[data-playing="true"] .pd-icon-play { display: none; }
   .pd-btn-primary[data-playing="true"] .pd-icon-pause { display: inline; }
-  .pd-progress { flex: 1 1 6rem; min-width: 6rem; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .pd-progress { flex: 1 1 6rem; min-width: 6rem; height: 6px; background: var(--border); border-radius: 0; overflow: hidden; }
   .pd-progress span { display: block; height: 100%; width: 0; background: var(--accent); }
 
   /* Caption */
   .pd-announce { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .pd-caption { border-top: 1px solid var(--border); padding-top: 1rem; }
   .pd-counter { margin: 0; color: var(--accent); font-size: 0.8rem; letter-spacing: 0.04em; }
-  .pd-label { margin: 0.25rem 0 0.5rem; font-size: 1.2rem; }
+  .pd-label { margin: 0.25rem 0 0.5rem; font-size: 1.05rem; color: var(--fg); }
   .pd-what { margin: 0 0 1rem; }
-  .pd-risk-head { margin: 0 0 0.25rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  .pd-risk { margin: 0; padding-left: 0.85rem; border-left: 3px solid var(--accent); color: var(--fg); }
+  .pd-risk-head { margin: 0 0 0.25rem; font-size: 0.85rem; color: var(--amber); }
+  .pd-risk { margin: 0; padding-left: 0.85rem; border-left: 3px solid var(--amber); color: var(--fg); }
 
   /* No-JS view */
   .pd-flow + .pd-flow { margin-top: 2rem; }
-  .pd-flow h3 { font-size: 1.15rem; }
+  .pd-flow h3 { font-size: 1rem; }
   .pd-flow ol { padding-left: 1.4rem; }
   .pd-flow li { margin-bottom: 1rem; }
   .pd-flow li p { margin: 0.15rem 0; }
   .pd-step-node { color: var(--accent); font-size: 0.85rem; }
   .pd-step-risk { color: var(--muted); }
-  .pd-step-risk span { font-weight: 600; }
+  .pd-step-risk span { font-weight: 600; color: var(--amber); }
 </style>

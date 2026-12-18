@@ -1,47 +1,50 @@
 #!/usr/bin/env node
 // Generates public/og.png (1200x630) from an inline SVG. Run with `npm run og` and commit the result.
-// The site's fonts ship as WOFF2, which resvg can't read, so this uses system fonts (Inter if installed,
-// then Helvetica Neue / Arial; Menlo / DejaVu Sans Mono for the mono label).
+// Terminal style, matching the site. The site's fonts ship as WOFF2, which resvg can't read, so this
+// uses system monospace fonts (JetBrains Mono if installed, then Menlo / DejaVu Sans Mono).
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 import { profile } from "../src/data/profile.ts";
 
 const W = 1200, H = 630;
-const c = { bg: "#fafaf7", fg: "#16181a", muted: "#5d6368", accent: "#187a4e", border: "#e3e3dc" };
-const sans = "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+const c = {
+  bg: "#0d1117", win: "#161b22", bar: "#1f252e", border: "#30363d",
+  fg: "#c9d1d9", muted: "#8b949e", accent: "#3fb950", cyan: "#58a6ff",
+};
 const mono = "'JetBrains Mono', Menlo, 'DejaVu Sans Mono', monospace";
-
-// The spec's hero line, broken by hand (SVG text doesn't wrap).
-const hero = [
-  "I build payment systems that have to work the",
-  "same way in very different places: a tap in Dublin,",
-  "a UPI collect request in Mumbai, a marketplace",
-  "payout in Amsterdam.",
-];
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
-const places = ["Dublin", "Mumbai", "Amsterdam"];
-const flow = places.map((p, i) => {
-  const x = 80 + i * 190;
-  const node = `<circle cx="${x}" cy="548" r="7" fill="${c.accent}"/>`
-    + `<text x="${x + 18}" y="555" font-family="${mono}" font-size="20" fill="${c.muted}">${p}</text>`;
-  const edge = i < places.length - 1 ? `<line x1="${x + 18 + p.length * 12 + 10}" y1="548" x2="${x + 180}" y2="548" stroke="${c.border}" stroke-width="2"/>` : "";
-  return node + edge;
-}).join("");
+// The hero line, broken by hand (SVG text doesn't wrap).
+const hero = [
+  "I build payment systems that work in very",
+  "different places: a card tap in Dublin, a UPI",
+  "payment in Mumbai, a seller payout in Amsterdam.",
+];
+const X = 96;
+const text = (y, parts, size = 30) =>
+  `<text x="${X}" y="${y}" font-family="${mono}" font-size="${size}" xml:space="preserve">${parts
+    .map(([t, fill, weight = 400]) => `<tspan fill="${fill}" font-weight="${weight}">${esc(t)}</tspan>`)
+    .join("")}</text>`;
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${c.bg}"/>
-  <rect width="${W}" height="10" fill="${c.accent}"/>
-  <text x="80" y="120" font-family="${mono}" font-size="26" font-weight="600" letter-spacing="3" fill="${c.accent}">${esc(profile.name.toUpperCase())}</text>
-  ${hero.map((line, i) => `<text x="80" y="${210 + i * 60}" font-family="${sans}" font-size="42" font-weight="600" fill="${c.fg}">${esc(line)}</text>`).join("\n  ")}
-  ${flow}
-  <text x="${W - 80}" y="555" text-anchor="end" font-family="${sans}" font-size="22" fill="${c.muted}">Backend engineer · ${esc(profile.location)}</text>
+  <rect x="48" y="44" width="${W - 96}" height="${H - 88}" rx="12" fill="${c.win}" stroke="${c.border}" stroke-width="2"/>
+  <path d="M49 56 a11 11 0 0 1 11 -11 h${W - 120} a11 11 0 0 1 11 11 v40 h-${W - 98} z" fill="${c.bar}"/>
+  <line x1="48" y1="96" x2="${W - 48}" y2="96" stroke="${c.border}" stroke-width="2"/>
+  <circle cx="80" cy="70" r="9" fill="#ff5f57"/><circle cx="108" cy="70" r="9" fill="#febc2e"/><circle cx="136" cy="70" r="9" fill="#28c840"/>
+  <text x="${W / 2}" y="77" text-anchor="middle" font-family="${mono}" font-size="20" fill="${c.muted}">akash@amsterdam: ~</text>
+  ${text(168, [["$ ", c.accent, 600], ["whoami", c.fg]])}
+  ${text(214, [[profile.name, c.fg, 600], [` — backend engineer in ${profile.location}`, c.muted]])}
+  ${text(286, [["$ ", c.accent, 600], ["cat intro.txt", c.fg]])}
+  ${hero.map((l, i) => text(338 + i * 50, [[l, c.fg, 600]], 32)).join("\n  ")}
+  ${text(530, [["$ ", c.accent, 600], ["\u258c", c.accent]])}
+  <text x="${W - 96}" y="530" text-anchor="end" font-family="${mono}" font-size="22" fill="${c.cyan}">ajcode404.github.io</text>
 </svg>`;
 
 const png = new Resvg(svg, {
   fitTo: { mode: "width", value: W },
-  font: { loadSystemFonts: true, defaultFontFamily: "Helvetica Neue" },
+  font: { loadSystemFonts: true, defaultFontFamily: "Menlo" },
 }).render().asPng();
 
 const out = fileURLToPath(new URL("../public/og.png", import.meta.url));

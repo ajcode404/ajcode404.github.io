@@ -1,37 +1,40 @@
 ---
 const pillars = [
   {
-    title: "Payments across markets",
-    body: "Point-of-sale, online checkout and marketplace payouts, in markets with very different rails, rules and currencies. I look for what stays the same underneath and design for what doesn't.",
+    dir: "payments/",
+    title: "Payments in many countries",
+    body: "Card payments in shops, online checkout and payouts to sellers. Every country has its own rules. I find what stays the same and handle what changes.",
   },
   {
-    title: "Event-driven systems that don't lose money",
-    body: "Idempotent consumers, replayable streams and reconciliation built in from the start, so a retry, a redelivery or an outage is caught and corrected rather than turning into a missing or doubled payment.",
+    dir: "reliability/",
+    title: "Systems that don't lose money",
+    body: "Payments get retried, messages arrive twice, servers go down. I build systems that catch and fix this, instead of losing a payment or paying it twice.",
   },
   {
-    title: "Leading small teams through reviews and design",
-    body: "Design docs before code, reviews that teach, and clear ownership of what runs in production. I help small teams make careful decisions quickly.",
+    dir: "teams/",
+    title: "Helping small teams",
+    body: "I write a short design first, review code in a way that teaches, and make sure someone owns what runs in production.",
   },
 ];
 ---
 <section class="pillars container" aria-labelledby="pillars-title">
-  <h2 id="pillars-title" class="visually-hidden">What I focus on</h2>
+  <h2 id="pillars-title" class="cmd-heading"><span class="prompt" aria-hidden="true">ls ~/focus</span><span class="visually-hidden">What I focus on</span></h2>
   <ul>
-    {pillars.map((p, i) => (
+    {pillars.map((p) => (
       <li>
-        <span class="num mono" aria-hidden="true">0{i + 1}</span>
+        <p class="dir path" aria-hidden="true">{p.dir}</p>
         <h3>{p.title}</h3>
-        <p>{p.body}</p>
+        <p class="body">{p.body}</p>
       </li>
     ))}
   </ul>
 </section>
 <style>
-  .pillars { margin-top: 4.5rem; }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
-  li { border-top: 2px solid var(--accent); padding-top: 1rem; }
-  .num { color: var(--accent); font-size: 0.8rem; }
-  h3 { margin: 0.35rem 0 0.6rem; font-size: 1.2rem; }
-  p { margin: 0; color: var(--muted); }
-  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .pillars { margin-top: 3.5rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+  li { background: var(--win); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.15rem 1.2rem; }
+  li:hover { border-color: var(--accent); }
+  .dir { margin: 0; font-weight: 600; }
+  h3 { margin: 0.25rem 0 0.5rem; font-size: 1rem; color: var(--fg); }
+  .body { margin: 0; color: var(--muted); font-size: 0.92rem; }
 </style>
