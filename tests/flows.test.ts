@@ -8,7 +8,7 @@ test("flows are upi, card, payout in order", () => {
 });
 
 test("tabs and places", () => {
-  expect(flows.map(f => f.tab)).toEqual(["UPI collect", "Card tap", "Marketplace payout"]);
+  expect(flows.map(f => f.tab)).toEqual(["UPI payment", "Card tap", "Marketplace payout"]);
   expect(flows.map(f => f.place)).toEqual(["Mumbai", "Dublin", "Amsterdam"]);
 });
 

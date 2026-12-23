@@ -21,7 +21,7 @@ export const profile = {
       role: "Software Engineer II",
       start: "2026-06",
       end: null,
-      line: "Checkout, payouts and payment reporting for an online marketplace.",
+      line: "Checkout, payouts and tax reporting for an online marketplace.",
     },
     {
       company: "Toast",
@@ -53,9 +53,9 @@ export const profile = {
     },
   ] satisfies TimelineEntry[] as TimelineEntry[],
   skills: [
-    { group: "Languages", items: ["Java", "Kotlin", "TypeScript", "SQL"] },
-    { group: "Frameworks", items: ["Spring Boot", "Dropwizard", "Apache Camel"] },
+    { group: "Languages", items: ["Java", "Kotlin", "Ruby", "TypeScript", "SQL"] },
+    { group: "Frameworks", items: ["Spring Boot", "Dropwizard", "Apache Camel", "Ruby on Rails"] },
     { group: "Data & messaging", items: ["Apache Pulsar", "PostgreSQL", "DynamoDB", "Snowflake"] },
-    { group: "Cloud & ops", items: ["AWS", "Terraform", "Docker", "GitHub Actions", "Datadog"] },
+    { group: "Cloud & ops", items: ["AWS", "Terraform", "Docker", "Datadog"] },
   ],
 };

@@ -8,36 +8,36 @@ export type Flow = { id: "upi" | "card" | "payout"; tab: string; place: string; 
 export const flows: Flow[] = [
   {
     id: "upi",
-    tab: "UPI collect",
+    tab: "UPI payment",
     place: "Mumbai",
     steps: [
       {
         id: "upi-merchant",
         node: "Merchant app",
-        label: "Create a collect request",
-        what: "The merchant creates an order and asks its payment service provider to send a collect request to the payer's UPI ID, with its own transaction reference and an expiry.",
+        label: "Create a payment request",
+        what: "The merchant creates an order and asks its payment service provider for a UPI app link or QR code, with its own transaction reference and an expiry.",
         risk: "The payer may never act on it. Set an explicit expiry and keep the order pending until a final state arrives; never assume success or failure early.",
       },
       {
         id: "upi-psp",
         node: "Merchant's PSP",
-        label: "PSP validates and forwards",
-        what: "The PSP validates the request and passes it to the UPI switch. Its acknowledgement means \"accepted\", not \"paid\".",
+        label: "PSP returns a link or QR",
+        what: "The PSP validates the request and returns a link or QR code with the payee, amount and reference. That means \"ready to pay\", not \"paid\".",
         risk: "A timeout here doesn't tell you whether the request went through. Check status on the original reference before resending, so one order never has two live requests.",
-      },
-      {
-        id: "upi-switch",
-        node: "UPI switch (NPCI)",
-        label: "Switch routes the request",
-        what: "NPCI's UPI switch reads the handle in the payer's UPI ID and routes the collect request to the payer's PSP, which shows it in their UPI app.",
-        risk: "Routing is outside your control and can slow down at peak times or when a bank is degraded. Design for answers that take minutes, and show the user a clear pending state.",
       },
       {
         id: "upi-approve",
         node: "Payer's UPI app",
         label: "Payer approves with PIN",
-        what: "The payer approves in their UPI app with their UPI PIN, which their bank verifies. The switch then has the payer's bank debit the account and the payee's bank credit it.",
+        what: "The link or QR code opens the payment in the payer's UPI app. They check the payee and amount, then approve with their UPI PIN.",
         risk: "The payer can decline, ignore or let the request expire. These are normal outcomes, so model declined and expired as first-class states, not errors.",
+      },
+      {
+        id: "upi-switch",
+        node: "UPI switch (NPCI)",
+        label: "Switch moves the payment",
+        what: "NPCI's UPI switch routes the payment. The payer's bank verifies the PIN and debits the account, then the payee's bank credits it.",
+        risk: "Routing is outside your control and can slow down at peak times or when a bank is degraded. Design for answers that take minutes, and show the user a clear pending state.",
       },
       {
         id: "upi-callback",
@@ -79,7 +79,7 @@ export const flows: Flow[] = [
         node: "Card scheme",
         label: "Scheme routes to issuer",
         what: "The acquirer passes the request over the card scheme's network, such as Visa or Mastercard, which routes it to the bank that issued the card.",
-        risk: "If the issuer is unreachable, the scheme may stand in and decide for it, or return 'issuer unavailable'. Treat that as a soft decline that can be retried, unlike a hard decline.",
+        risk: "If the issuer is unreachable, the scheme may stand in and decide for it, or return 'issuer unavailable'. Treat 'issuer unavailable' as a soft decline: it can be retried later, within scheme limits.",
       },
       {
         id: "card-issuer",
@@ -141,7 +141,7 @@ export const flows: Flow[] = [
         id: "payout-calc",
         node: "Payout calculated",
         label: "Commission and tax deducted",
-        what: "Each line's payout is the item price minus the marketplace commission and the VAT charged on that commission, under the seller's country rules.",
+        what: "Each line's payout is the item price minus the marketplace commission and any VAT due on it, which depends on the seller's country and whether they are a business.",
         risk: "Rounding across lines and currencies drifts. Compute in minor units, round once per line by a stated rule, and keep the breakdown so every cent can be explained.",
       },
       {
