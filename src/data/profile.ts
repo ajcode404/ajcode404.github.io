@@ -8,7 +8,7 @@ export type TimelineEntry = {
 
 export const profile = {
   name: "Akash Jain",
-  tagline: "Backend engineer building payment systems across cards, UPI and marketplaces.",
+  tagline: "Backend engineer who has worked on card, UPI and marketplace payments.",
   location: "Amsterdam" as const,
   links: {
     email: "akashmjain.official@gmail.com",
@@ -46,7 +46,7 @@ export const profile = {
     },
     {
       company: "Ezetap",
-      role: "Software Engineer",
+      role: "Software Development Engineer",
       start: "2021-03",
       end: "2022-05",
       line: "Card-not-present and UPI payment integrations.",

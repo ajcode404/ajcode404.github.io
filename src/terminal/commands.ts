@@ -61,12 +61,12 @@ export function run(input: string, ctx: ShellContext): ShellResult {
         ],
       };
     case "whoami":
-      return { lines: [line({ text: ctx.name }, muted(` — backend engineer in ${ctx.location}. I build payment systems.`))] };
+      return { lines: [line({ text: ctx.name }, muted(` — backend engineer in ${ctx.location}. I work on payment systems.`))] };
     case "about":
       return {
         lines: [
           line(`I'm ${ctx.name.split(" ")[0]}, a backend engineer in ${ctx.location}.`),
-          line("I build payment systems that stay correct when things go wrong."),
+          line("I work on payment systems that stay correct when things go wrong."),
           line(muted("More: "), { text: "about", href: ctx.pages.about, tone: "path" }),
         ],
       };

@@ -18,8 +18,8 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 // The hero line, broken by hand (SVG text doesn't wrap).
 const hero = [
   "I have worked on payment systems: UPI payments",
-  "in India, card payments for restaurants, and",
-  "seller payouts for an online marketplace.",
+  "in India, in-person Visa and Mastercard payments,",
+  "and seller payouts for an online marketplace.",
 ];
 const X = 96;
 const text = (y, parts, size = 30) =>
