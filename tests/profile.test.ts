@@ -7,7 +7,8 @@ test("timeline is newest first with LinkedIn titles", () => {
     ["Toast", "Senior Software Engineer", "2025-10", "2026-05"],
     ["Toast", "Software Engineer II", "2023-04", "2025-10"],
     ["Toast", "Software Engineer", "2022-06", "2023-04"],
-    ["Ezetap", "Software Development Engineer", "2020-12", "2022-05"],
+    ["Ezetap", "Software Engineer", "2021-03", "2022-05"],
+    ["MountBlue Technologies", "Software Engineer Trainee", "2020-12", "2021-03"],
   ]);
 });
 test("no metrics or phone in profile", () => {

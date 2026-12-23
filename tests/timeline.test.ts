@@ -6,7 +6,7 @@ test("groups consecutive roles at the same company", () => {
   expect(groups.map((g) => [g.company, g.roles.length])).toEqual([
     ["Catawiki", 1],
     ["Toast", 3],
-    ["Ezetap", 1],
+    ["Ezetap", 1], ["MountBlue Technologies", 1],
   ]);
   expect(groups[1].roles.map((r) => r.role)).toEqual([
     "Senior Software Engineer",

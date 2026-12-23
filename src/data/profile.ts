@@ -46,10 +46,17 @@ export const profile = {
     },
     {
       company: "Ezetap",
-      role: "Software Development Engineer",
-      start: "2020-12",
+      role: "Software Engineer",
+      start: "2021-03",
       end: "2022-05",
       line: "Card-not-present and UPI payment integrations.",
+    },
+    {
+      company: "MountBlue Technologies",
+      role: "Software Engineer Trainee",
+      start: "2020-12",
+      end: "2021-03",
+      line: "",
     },
   ] satisfies TimelineEntry[] as TimelineEntry[],
   skills: [

@@ -13,7 +13,7 @@ const groups = groupByCompany(profile.timeline);
         {g.roles.map((r) => (
           <li>
             <p class="role"><span class="dates">{formatRange(r.start, r.end)}</span> <strong>{r.role}</strong></p>
-            <p class="line">{r.line}</p>
+            {r.line && <p class="line">{r.line}</p>}
           </li>
         ))}
       </ul>
